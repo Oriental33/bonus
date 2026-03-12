@@ -1,0 +1,292 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Royal Star Casino - Bono Diario</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <link href="https://fonts.googleapis.com/css2?family=Montserrat:wght@900&family=Inter:wght@400;700&display=swap" rel="stylesheet">
+    <style>
+        :root {
+            --royal-gold: #f2b744;
+            --deep-violet: #1a0b2e;
+        }
+
+        body {
+            background: radial-gradient(circle at center, #2e1065 0%, #0f071a 100%);
+            color: white;
+            font-family: 'Inter', sans-serif;
+            margin: 0;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            justify-content: center;
+            min-height: 100vh;Me 
+            overflow: hidden;
+        }
+
+        .main-title {
+            font-family: 'Montserrat', sans-serif;
+            font-weight: 900;
+            font-size: clamp(2rem, 8vw, 3.5rem);
+            color: var(--royal-gold);
+            text-transform: uppercase;
+            text-align: center;
+            margin-bottom: 2rem;
+            letter-spacing: -1px;
+        }
+
+        .wheel-box {
+            position: relative;
+            width: 320px;
+            height: 320px;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+        }
+
+        .wheel-outer-border {
+            position: absolute;
+            width: 100%;
+            height: 100%;
+            border: 8px solid #000;
+            border-radius: 50%;
+            box-shadow: 0 0 30px rgba(0,0,0,0.7);
+            z-index: 5;
+            pointer-events: none;
+        }
+
+        .light {
+            position: absolute;
+            width: 6px;
+            height: 6px;
+            background: #fff;
+            border-radius: 50%;
+            box-shadow: 0 0 8px #fff, 0 0 12px #fff;
+            z-index: 10;
+            animation: pulse 1s infinite alternate;
+        }
+
+        @keyframes pulse {
+            from { opacity: 0.5; transform: scale(0.8); }
+            to { opacity: 1; transform: scale(1.2); }
+        }
+
+        .wheel-inner {
+            width: 95%;
+            height: 95%;
+            border-radius: 50%;
+            overflow: hidden;
+            transition: transform 4s cubic-bezier(0.15, 0, 0.15, 1);
+            position: relative;
+        }
+
+        .pointer-top {
+            position: absolute;
+            top: -10px;
+            left: 50%;
+            transform: translateX(-50%);
+            width: 30px;
+            height: 30px;
+            background: white;
+            clip-path: polygon(100% 0, 0 0, 50% 100%);
+            z-index: 25;
+        }
+
+        .spin-trigger {
+            position: absolute;
+            top: 50%;
+            left: 50%;
+            transform: translate(-50%, -50%);
+            width: 80px;
+            height: 80px;
+            background: linear-gradient(135deg, #d97706 0%, #f59e0b 100%);
+            border: 4px solid white;
+            border-radius: 50%;
+            z-index: 30;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            cursor: pointer;
+            box-shadow: 0 4px 15px rgba(0,0,0,0.6);
+        }
+
+        #modal {
+            display: none;
+            position: fixed;
+            inset: 0;
+            background: rgba(0, 0, 0, 0.9);
+            z-index: 100;
+            align-items: center;
+            justify-content: center;
+            padding: 20px;
+        }
+
+        .modal-card {
+            background-color: var(--deep-violet);
+            border: 2.5px solid var(--royal-gold);
+            border-radius: 24px;
+            width: 100%;
+            max-width: 380px;
+            padding: 40px 20px;
+            text-align: center;
+            box-shadow: 0 0 50px rgba(242, 183, 68, 0.2);
+        }
+
+        .modal-card h2 {
+            color: var(--royal-gold);
+            font-family: 'Montserrat', sans-serif;
+            font-weight: 900;
+            font-size: 1.8rem;
+            font-style: italic;
+            margin-bottom: 10px;
+            text-transform: uppercase;
+        }
+
+        .bonus-number {
+            font-size: 6rem;
+            font-weight: 900;
+            color: white;
+            line-height: 1;
+            margin-bottom: 30px;
+            text-shadow: 0 0 25px rgba(255, 255, 255, 0.6), 0 0 50px rgba(139, 92, 246, 0.4);
+        }
+
+        .btn-claim {
+            background-color: var(--royal-gold);
+            color: black;
+            font-family: 'Montserrat', sans-serif;
+            font-weight: 900;
+            text-transform: uppercase;
+            width: 100%;
+            padding: 18px;
+            border-radius: 12px;
+            font-size: 1.2rem;
+            cursor: pointer;
+            border: none;
+        }
+
+        .daily-text {
+            margin-top: 2rem;
+            font-size: 0.9rem;
+            text-transform: uppercase;
+            letter-spacing: 2px;
+            color: rgba(255,255,255,0.4);
+            font-weight: 700;
+        }
+    </style>
+</head>
+<body>
+
+    <h1 class="main-title">ROYAL STAR CASINO</h1>
+
+    <div class="wheel-box">
+        <div class="pointer-top"></div>
+        <div id="lights-wrapper"></div>
+        <div class="wheel-outer-border"></div>
+        <div class="wheel-inner" id="wheel">
+            <canvas id="wheelCanvas" width="500" height="500" style="width: 100%; height: 100%;"></canvas>
+        </div>
+        <div class="spin-trigger" id="spinBtn">
+            <span>START</span>
+        </div>
+    </div>
+
+    <p class="daily-text">TU BONUS DIARIO TE ESPERA</p>
+
+    <div id="modal">
+        <div class="modal-card">
+            <h2>¡EXCELENTE!</h2>
+            <p style="font-weight: 700; margin-bottom: 20px;">Has desbloqueado un bonus adicional de:</p>
+            <div id="result-display" class="bonus-number">30%</div>
+            <!-- El botón es ahora un enlace directo para máxima compatibilidad -->
+            <button class="btn-claim" id="claimBtn">RECLAMAR CARGA</button>
+        </div>
+    </div>
+
+    <script>
+        const canvas = document.getElementById('wheelCanvas');
+        const ctx = canvas.getContext('2d');
+        const wheel = document.getElementById('wheel');
+        const spinBtn = document.getElementById('spinBtn');
+        const claimBtn = document.getElementById('claimBtn');
+        const modal = document.getElementById('modal');
+        const resultDisplay = document.getElementById('result-display');
+        const lightsWrapper = document.getElementById('lights-wrapper');
+
+        const segments = [
+            { label: '10%', color: '#310e5d' }, { label: '20%', color: '#4c1d95' },
+            { label: '15%', color: '#5b21b6' }, { label: '30%', color: '#6d28d9' },
+            { label: '25%', color: '#7c3aed' }, { label: '15%', color: '#310e5d' },
+            { label: '20%', color: '#4c1d95' }, { label: '35%', color: '#5b21b6' },
+            { label: '30%', color: '#6d28d9' }, { label: '50%', color: '#7c3aed' }
+        ];
+
+        const numSegments = segments.length;
+        const arc = (2 * Math.PI) / numSegments;
+        let currentRotation = 0;
+        let isSpinning = false;
+
+        function draw() {
+            const centerX = 250, centerY = 250, radius = 250;
+            segments.forEach((s, i) => {
+                const angle = i * arc;
+                ctx.beginPath();
+                ctx.fillStyle = s.color;
+                ctx.moveTo(centerX, centerY);
+                ctx.arc(centerX, centerY, radius, angle, angle + arc);
+                ctx.lineTo(centerX, centerY);
+                ctx.fill();
+                ctx.strokeStyle = 'rgba(255,255,255,0.1)';
+                ctx.stroke();
+                ctx.save();
+                ctx.translate(centerX, centerY);
+                ctx.rotate(angle + arc / 2);
+                ctx.textAlign = "right";
+                ctx.fillStyle = "white";
+                ctx.font = "bold 40px Montserrat";
+                ctx.fillText(s.label, radius - 40, 15);
+                ctx.restore();
+            });
+        }
+
+        function createLights() {
+            for (let i = 0; i < 16; i++) {
+                const angle = (i * 22.5) * (Math.PI / 180);
+                const x = 160 + 160 * Math.cos(angle) - 3;
+                const y = 160 + 160 * Math.sin(angle) - 3;
+                const l = document.createElement('div');
+                l.className = 'light';
+                l.style.left = `${x}px`;
+                l.style.top = `${y}px`;
+                l.style.animationDelay = `${i * 0.1}s`;
+                lightsWrapper.appendChild(l);
+            }
+        }
+
+        function spin() {
+            if (isSpinning) return;
+            isSpinning = true;
+            const degrees = (5 + Math.random() * 5) * 360;
+            currentRotation += degrees;
+            wheel.style.transform = `rotate(${currentRotation}deg)`;
+            setTimeout(() => {
+                isSpinning = false;
+                const index = Math.floor(((270 - (currentRotation % 360) + 360) % 360) / (360 / numSegments));
+                const winValue = segments[index].label;
+                resultDisplay.innerText = winValue;
+                modal.style.display = 'flex';
+                
+                // Configurar acción de WhatsApp
+                claimBtn.onclick = () => {
+                    const phone = "59893950433";
+                    const text = encodeURIComponent(`¡Hola! Gané un bono de ${winValue} en Royal Star. Mi usuario es: `);
+                    window.location.href = `https://wa.me/${phone}?text=${text}`;
+                };
+            }, 4000);
+        }
+
+        window.onload = () => { draw(); createLights(); spinBtn.onclick = spin; };
+    </script>
+</body>
+</html>
